@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤍 haii sayang🤍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle, #2b0008, #0a0002);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Canvas untuk animasi partikel hati mengalir */
+        #heartCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Tombol Musik Bulat Minimalis */
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .music-btn.playing {
+            animation: pulseGlow 2s infinite;
+            border-color: #ff3366;
+        }
+
+        .music-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+
+        /* Petunjuk Ketuk Layar */
+        .tap-hint {
+            position: fixed;
+            top: 32px;
+            right: 80px;
+            z-index: 100;
+            font-size: 0.8rem;
+            background: #ff3366;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 10px;
+            letter-spacing: 1px;
+            animation: pulseHint 1.5s infinite alternate;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Konten Utama */
+        .main-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            width: 100%;
+        }
+
+        /* Teks Judul 3D Romantis */
+        .title-3d {
+            font-size: 2.3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 
+                0 1px 0 #cc0033,
+                0 2px 0 #aa002a,
+                0 3px 0 #880022,
+                0 5px 15px rgba(255, 51, 102, 0.4);
+            animation: floatText 4s ease-in-out infinite alternate;
+        }
+
+        /* CONTAINER 4 FOTO GESER OTOMATIS (SLIDER 3D) */
+        .slider-container {
+            position: relative;
+            width: 280px;
+            height: 380px;
+            perspective: 1000px;
+            margin: 10px 0;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            transform: scale(0.8) translateZ(-100px);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1) translateZ(0);
+            pointer-events: auto;
+            border-color: #ff3366;
+            box-shadow: 0 25px 50px rgba(255, 51, 102, 0.3);
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Hati Merah Besar */
+        .big-heart {
+            font-size: 4rem;
+            cursor: pointer;
+            filter: drop-shadow(0 0 15px rgba(255, 0, 68, 0.8));
+            animation: heartbeat 1.2s infinite cubic-bezier(0.215, 0.610, 0.355, 1);
+            user-select: none;
+            margin-top: -10px;
+        }
+
+        /* Lirik Lagu */
+        .lyrics-container {
+            max-width: 550px;
+            min-height: 80px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lyric-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #ffe6eb;
+            line-height: 1.6;
+            text-shadow: 0 0 10px rgba(255, 51, 102, 0.6);
+            animation: textFade 4.5s infinite;
+        }
+
+        /* ================= PANEL UNTUK GANTI FOTO & LAGU ================= */
+        .settings-panel {
+            position: fixed;
+            bottom: -340px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 450px;
+            background: rgba(15, 0, 5, 0.95);
+            border: 2px solid #ff3366;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            z-index: 200;
+            transition: bottom 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 -10px 40px rgba(255, 51, 102, 0.3);
+        }
+
+        .settings-panel.open {
+            bottom: 0;
+        }
+
+        .panel-toggle-btn {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff3366;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px 20px 0 0;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 -5px 15px rgba(255, 51, 102, 0.3);
+        }
+
+        .settings-panel h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #ff3366;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.75rem;
+            color: #ccc;
+        }
+
+        .input-group input {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #ff3366;
+        }
+
+        /* KEYFRAMES ANIMASI */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            20% { transform: scale(1.15); }
+            40% { transform: scale(1.05); }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        @keyframes floatText {
+            0% { transform: rotateX(10deg) translateY(0); }
+            100% { transform: rotateX(15deg) translateY(-10px); }
+        }
+        @keyframes textFade {
+            0%, 100% { opacity: 0; transform: translateY(5px); filter: blur(3px); }
+            15%, 85% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes pulseHint {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 51, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 51, 102, 0); }
+        }
+
+        @media (max-width: 600px) {
+            .title-3d { font-size: 1.7rem; }
+            .slider-container { width: 230px; height: 320px; }
+            .lyric-text { font-size: 1.05rem; }
+            .tap-hint { display: none; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <audio id="loveAudio" src="laguku1.mp3.mpeg" loop></audio>
+
+    <div class="tap-hint" id="tapHint">Ketuk layar untuk musik & lirik 🤍</div>
+    <div class="music-btn" id="musicBtn" onclick="toggleMusic(event)">
+        <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="icon-pause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </div>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <div class="main-content">
+        <h1 class="title-3d">Saksi Nyata</h1>
+        
+        <div class="slider-container">
+            <div class="slide active"><img id="img1" src="https://picsum.photos/400/600?random=11" alt="Foto 1"></div>
+            <div class="slide"><img id="img2" src="https://picsum.photos/400/600?random=22" alt="Foto 2"></div>
+            <div class="slide"><img id="img3" src="https://picsum.photos/400/600?random=33" alt="Foto 3"></div>
+            <div class="slide"><img id="img4" src="https://picsum.photos/400/600?random=44" alt="Foto 4"></div>
+        </div>
+
+        <div class="big-heart" id="bigHeart" onclick="createBurst()">❤️</div>
+
+        <div class="lyrics-container">
+            <p class="lyric-text" id="lyricBox">Menghubungkan lirik romantis...</p>
+        </div>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+        <button class="panel-toggle-btn" onclick="togglePanel()">⚙️ Ganti Foto & Lagu</button>
+        <h3>Ganti Link Foto & Musik</h3>
+        
+        <div class="input-group">
+            <label>Link Lagu (.mp3):</label>
+            <input type="text" id="musicInput" placeholder="Masukkan url link lagu .mp3" onchange="changeMusic()">
+        </div>
+        <div class="input-group">
+            <label>Nama File / Link 4 Foto (Pisahkan dengan koma):</label>
+            <input type="text" id="photosInput" placeholder="foto1.jpg, foto2.png, foto3.jpg, foto4.jpg" onchange="changePhotos()">
+        </div>
+        <p style="font-size: 10px; color:#aaa; text-align:center; margin-top:5px;">💡 Masukkan nama file fotomu yang berada satu folder dengan file html ini.</p>
+    </div>
+
+    <script>
+        // --- 1. POP UP PANEL CONFIG ---
+        function togglePanel() {
+            document.getElementById('settingsPanel').classList.toggle('open');
+        }
+
+        function changeMusic() {
+            const url = document.getElementById('musicInput').value.trim();
+            if(url) {
+                audio.src = url;
+                if (interacted) playMusic();
+            }
+        }
+
+        function changePhotos() {
+            const inputText = document.getElementById('photosInput').value;
+            const photoUrls = inputText.split(',').map(url => url.trim());
+            
+            for(let i = 0; i < 4; i++) {
+                if(photoUrls[i]) {
+                    document.getElementById(`img${i+1}`).src = photoUrls[i];
+                }
+            }
+        }
+
+        // --- 2. SISTEM GESER FOTO OTOMATIS (4 FOTO) ---
+        const slides = document.querySelectorAll('.slide');
+        let currentSlideIndex = 0;
+        const intervalTime = 4500; // Kecepatan geser disesuaikan dengan durasi lirik (4.5 detik)
+
+        function nextSlide() {
+            slides[currentSlideIndex].classList.remove('active');
+            currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+            slides[currentSlideIndex].classList.add('active');
+        }
+        setInterval(nextSlide, intervalTime);
+
+        // --- 3. SISTEM AUDIO & AUTOPLAY BYPASS ---
+        const audio = document.getElementById('loveAudio');
+        const musicBtn = document.getElementById('musicBtn');
+        const tapHint = document.getElementById('tapHint');
+        const playIcon = document.getElementById('icon-play');
+        const pauseIcon = document.getElementById('icon-pause');
+        let interacted = false;
+
+        function startAutoplay() {
+            if (!interacted) {
+                playMusic();
+                interacted = true;
+                document.removeEventListener('click', startAutoplay);
+                document.removeEventListener('touchstart', startAutoplay);
+            }
+        }
+        document.addEventListener('click', startAutoplay);
+        document.addEventListener('touchstart', startAutoplay);
+
+        function playMusic() {
+            audio.play().then(() => {
+                musicBtn.classList.add('playing');
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+                tapHint.style.opacity = '0';
+            }).catch(e => console.log("Menunggu ketukan layar..."));
+        }
+
+        // --- 4. SISTEM LIRIK BARU (DIBAGI RITMIS) ---
+        const lirikCinta = [
+            "Biarkan semua manusia jadi saksi nyata<br>Bahwa memilikimu adalah...",
+            "Anugerah terindah untuk diriku<br>selamanya, oh-oh...",
+            "(Dan ku berjanji) tak akan sakiti<br>Kau yang kucinta sepenuh hati",
+            "Biarkan semua manusia jadi saksi nyata<br>Bahwa memilikimu adalah<br>Anugerah terindah untuk diriku ✨"
+        ];
+        
+        let lyricIdx = 0;
+        const lyricBox = document.getElementById('lyricBox');
+
+        function gantiLirik() {
+            lyricBox.style.animation = 'none';
+            lyricBox.offsetHeight; 
+            lyricBox.style.animation = 'textFade 4.5s infinite';
+            lyricBox.innerHTML = lirikCinta[lyricIdx];
+            lyricIdx = (lyricIdx + 1) % lirikCinta.length;
+        }
+        setInterval(gantiLirik, intervalTime);
+        gantiLirik();
+
+        // --- 5. ANIMASI PARTIKEL LOVE MENGALIR (CANVAS) ---
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const heartTypes = ['❤️', '🤍', '💖', '💗', '💓'];
+
+        class Particle {
+            constructor(x, y, isBurst = false) {
+                this.x = x;
+                this.y = y;
+                this.char = heartTypes[Math.floor(Math.random() * heartTypes.length)];
+                this.size = Math.random() * 15 + (isBurst ? 15 : 10);
+                this.speedY = isBurst ? (Math.random() * 6 - 3) : (Math.random() * 2 + 1);
+                this.speedX = isBurst ? (Math.random() * 6 - 3) : (Math.random() * 1 - 0.5);
+                this.opacity = 1;
+                this.fade = Math.random() * 0.01 + 0.005;
+                this.isBurst = isBurst;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.isBurst) {
+                    this.opacity -= this.fade * 1.5;
+                } else {
+                    if (this.y > canvas.height * 0.7) this.opacity -= 0.02;
+                }
+            }
+            draw() {
+                ctx.globalAlpha = Math.max(0, this.opacity);
+                ctx.font = `${this.size}px Arial`;
+                ctx.fillText(this.char, this.x, this.y);
+            }
+        }
+
+        function initFlow() {
+            if (particles.length < 60) {
+                particles.push(new Particle(Math.random() * canvas.width, -20));
+            }
+        }
+
+        function createBurst() {
+            const rect = document.getElementById('bigHeart').getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            for (let i = 0; i < 20; i++) {
+                particles.push(new Particle(centerX, centerY, true));
+            }
+        }
+
+        document.querySelector('.main-content').addEventListener('click', function(e){
+            if(e.target.id !== 'bigHeart' && !e.target.closest('.settings-panel') && !e.target.closest('.music-btn')){
+                createBurst();
+            }
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            initFlow();
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].opacity <= 0 || particles[i].y > canvas.height + 20) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function toggleMusic(e) {
+            e.stopPropagation();
+            interacted = true;
+            if (audio.paused) {
+                audio.play();
+                musicBtn.classList.add('playing');
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+                tapHint.style.opacity = '0';
+            } else {
+                audio.pause();
+                musicBtn.classList.remove('playing');
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
